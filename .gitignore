@@ -1,0 +1,68 @@
+# ── Python virtual environments ──────────────────────────────────────────────
+# Both code/ and code2/ contain venvs
+Include/
+Lib/
+Scripts/
+share/
+etc/
+pyvenv.cfg
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+
+# ── Python installations ──────────────────────────────────────────────────────
+Python3131/
+python313/
+
+# ── Data directories ──────────────────────────────────────────────────────────
+Algal bloom data/
+Hospital data/
+Housing data/
+MERIS_OLCI_Lakes/
+CONUS_tiles_shapefile/
+USA_Detailed_Water_Bodies/
+advan/
+attom_yz2834/
+cbsa_data/
+census_data/
+cpi_bls/
+cws_intake_data/
+gas_prices/
+mergedata/
+rec_dd_merge/
+rec_dd_merge_test/
+toomanylakes/
+earth atmospheric data python processing/
+NYS hospital data request/
+New folder/
+
+# ── Generated outputs ─────────────────────────────────────────────────────────
+output/
+plots/
+results/
+
+# ── Data files ────────────────────────────────────────────────────────────────
+*.parquet
+*.zip
+*.xlsx
+*.xls
+*.csv
+*.feather
+*.rds
+*.RData
+*.tif
+*.tiff
+*.nc
+*.hdf
+*.h5
+*.shp
+*.dbf
+*.shx
+*.prj
+*.cpg
+
+# ── Windows artifacts ─────────────────────────────────────────────────────────
+*.lnk
+Thumbs.db
+desktop.ini

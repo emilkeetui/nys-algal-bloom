@@ -1,0 +1,150 @@
+### TO DO
+travel cost and cyan_mean_1000 are frequently missing in
+the final dataframe "rec_dd_merge_10760100mile.parquet" - fix this
+
+### Downloading POI places from advan and intersecting with lakes geom
+# Downloads POI place data
+# Requires lake geometry data "Z:/ek559/nys_algal_bloom/NYS algal bloom/MERIS_OLCI_Lakes/lake_meris.shp"
+# Requires a cbsa shapefile "Z:/ek559/nys_algal_bloom/NYS algal bloom/census_data/census_cbsa/nat_cbsa.shp"
+# Final output one shapefile of all lake poi's in CBSA eg poilake_match_cbsa10020.shp
+# Final output one parquet per CBSA eg poilake_match_cbsa_10020.parquet
+"Z:\ek559\nys_algal_bloom\NYS algal bloom\code\lake_poi_place.py"
+
+### Downloading POI places from advan and intersecting with lakes geom within 100 mile of CBSA
+# Downloads POI place data
+# Requires lake geometry data "Z:/ek559/nys_algal_bloom/NYS algal bloom/MERIS_OLCI_Lakes/lake_meris.shp"
+# Requires a cbsa shapefile "Z:/ek559/nys_algal_bloom/NYS algal bloom/census_data/census_cbsa/nat_cbsa.shp"
+# Final output one shapefile of all lake poi's in CBSA eg poilake_match_cbsa10020.shp
+# Final output one parquet per CBSA eg poilake_match_cbsa_10020.parquet
+"Z:\ek559\nys_algal_bloom\NYS algal bloom\code\lake_poi_place_cbsabuff.py"
+
+### Extracting cyan values for each POI
+# Requires cyan tiff data "Z:/ek559/nys_algal_bloom/NYS algal bloom/Algal bloom data/algal bloom data/cyan_us_weekly/"
+# Requires poilake_match_cbsa10020.shp from lake_poi_places.py
+# Final output poi_summary_wk_cbsa_10020.parquet
+Z:\ek559\nys_algal_bloom\NYS algal bloom\code\poicyan_hh_recdd.r
+
+### Which CBG's lie within a CBSA
+# Requires a cbsa shapefile "Z:/ek559/nys_algal_bloom/NYS algal bloom/census_data/census_cbsa/nat_cbsa.shp"
+# Requires a cbg shapefile "Z:/ek559/nys_algal_bloom/NYS algal bloom/census_data/census_cbg/nat_cbg.shp"
+# Requires lake_poi_place to have already been run
+# Final output one shapefile per CBSA all CBG's in CBSA eg cbg_cbsa_10020.shp
+Z:\ek559\nys_algal_bloom\NYS algal bloom\code\cbg_cbsa_intersect.py
+
+### Calculate Crow Fly distance from CBG to lake POI that are within same CBSA
+# Requires CBG CBSA shapefiles from cbsa_cbg_intersect stored in "Z:/ek559/nys_algal_bloom/NYS algal bloom/census_data/census_cbg"
+# Requires poilake_match_cbsa_10020.shp from "Z:\ek559\nys_algal_bloom\NYS algal bloom\code\lake_poi_place.py"
+"Z:\ek559\nys_algal_bloom\NYS algal bloom\code\matchlakehousecbg.py"
+# saves to "Z:\ek559\nys_algal_bloom\NYS algal bloom\cbsa_data\rec_dd_data\cbg_dist2_poi\cbgdist2poi_10020.parquet"
+matchlakehousecbg.cbgtopoidist(cbgpath, lakepolypath, cbsapolypath, outpath, region)
+
+### Download CBG visitor number to POI data
+# uses custom datasets from advan. Datasets are subsetted by naics code
+# naics_code = ["712190", "712120", "713930", "487210"]
+# saves all the data to "Z:/ek559/nys_algal_bloom/NYS algal bloom/advan/lake_visits" with example file advanmonthvisit_1_487210
+Z:\ek559\nys_algal_bloom\NYS algal bloom\code\advan_raw_naics_dwnld.py
+
+### Download CBG visitor number to POI data
+# Requires poilake_match_cbsa_10020.parquet from lake_poi_place.py
+# Final output one file per cbsa-month: lakevisits_cbsa_2020010110020.parquet
+"Z:\ek559\nys_algal_bloom\NYS algal bloom\code\data_query_advan_weekly_lakvisit_cbsa.py"
+
+### CBG homepanel data
+# downloads the homepanel data and concats each month to form a single file for each cbsa
+# requires cbg's in cbsa data from cbg_cbsa_10020.parquet from cbg_cbsa_intersect.py
+"Z:\ek559\nys_algal_bloom\NYS algal bloom\code\homepanel_cbsa.py"
+
+### Downloads state gas price data from internet archive
+"Z:\ek559\nys_algal_bloom\NYS algal bloom\code\1.2b_aaa_gas_prices.py"
+
+### Merge the monthly lake visits and home panel data from the raw naics advan dwnld
+# requires Z:\ek559\nys_algal_bloom\NYS algal bloom\code\advan_raw_naics_dwnld.py
+# requires cbsa homepanel data ie homepanel_cbsa_10020.parquet
+# aggregates cyan data to the month level and then merges to the homepanel x visits
+# requires poi_summary_wk_cbsa_10020.parquet
+# calculates travel cost tc, merges gas data
+# tc = 2*gas*dist + 2 * (1/3) * wage * time
+# time is travel time, wage is hourly wage or annual wage/2080 (40 hours a week x 52 weeks)
+# calculates the travel cost to each placekey from each cbg centroid
+# uses distances to centroid and placekey, median income in cbg
+# deflates cost
+# merges weather variables from rouzbeh ("Z:\ek559\nys_algal_bloom\NYS algal bloom\advan\weather_shapefiles")
+Z:\ek559\nys_algal_bloom\NYS algal bloom\code\rec_dd_merge_naicsdwnld.py
+
+### I think the following file is deprecated
+### Merge the monthly lake visits and home panel data
+# requires monthly cbsa lake visits ie lakevisits_cbsa_2020010110020.parquet
+# requires cbsa homepanel data ie homepanel_cbsa_10020.parquet
+# aggregates cyan data to the month level and then merges to the homepanel x visits
+# requires poi_summary_wk_cbsa_10020.parquet
+# calculates travel cost tc, merges gas data
+# tc = 2*gas*dist + 2 * (1/3) * wage * time
+# time is travel time, wage is hourly wage or annual wage/2080 (40 hours a week x 52 weeks)
+# calculates the travel cost to each placekey from each cbg centroid
+# uses distances to centroid and placekey, median income in cbg
+# deflates cost
+"Z:\ek559\nys_algal_bloom\NYS algal bloom\code\rec_dd_merge.py"
+
+### Sharing POI shapefiles with Rouz
+# creates duplicates of the advan poi geom shapefiles
+# which will go into the analysis ie are cbsa's which have 
+# housing and visit data
+"Z:\ek559\nys_algal_bloom\NYS algal bloom\code\share_rouz"
+
+# Housing data
+
+# Matching raw house data to cbg, cbsa, huc, and pws
+# requires shapefiles of cbg, cbsa, hucs, and pws
+# requires upstream huc12 file
+# also removes houses sold for less than 1000
+# removes houses sold before their date of construction
+# Removing house sale feature outliers and saving to individual cbsa files
+code location: Z:\ek559\nys_algal_bloom\NYS algal bloom\code\house_geography_match.py
+# saved to:"Z:/ek559/nys_algal_bloom/NYS algal bloom/attom_yz2834/housing_cbghuccbsa.parquet"
+# and saved to: "Z:\ek559\nys_algal_bloom\NYS algal bloom\Housing data\us\raw"
+
+# Filtering rds huc files to the subset of hucs containing a home sale
+# filtering huc water quality data to dissolved oxygen after 2018 and before 2023
+Z:\ek559\nys_algal_bloom\NYS algal bloom\code\pollutantnames.r
+
+# Create house sale data matched to pollution from the files made with house_geography_match.py 
+# only matches cbsa houses to monitors if there is a cbsa with a rec demand file
+# requires pollution reading rds files made in pollutantnames.r
+# each cbsa gets one file saved to "Z:\ek559\nys_algal_bloom\NYS algal bloom\Housing data\us\clean"
+Z:\ek559\nys_algal_bloom\NYS algal bloom\code\house_monitor_match.py
+
+# Create house sale data matched to pollution from the files made with house_geography_match.py 
+# only matches cbsa houses to monitors if there is a cbsa with a rec demand file
+# requires pollution reading rds files made in pollutantnames.r
+# matches houses to mean upstream pollution too for the pollution instrument
+# each cbsa gets one file saved to "Z:\ek559\nys_algal_bloom\NYS algal bloom\Housing data\us\clean"
+Z:\ek559\nys_algal_bloom\NYS algal bloom\code\house_monitor_match_upmatch.py
+
+# Results
+
+# Estimating the RUM and hedonic model
+Z:\ek559\nys_algal_bloom\NYS algal bloom\code\rec_dd_reg.r
+
+# Mapping the RUM and hedonic coefficients
+Z:\ek559\nys_algal_bloom\NYS algal bloom\code\results_mapping.py
+
+######### Just TPA FL #########
+
+### CBG homepanel data
+# downloads the homepanel data and concats each month to form a single file for each cbsa
+# requires cbg's in cbsa data from cbg_cbsa_10020.parquet from cbg_cbsa_intersect.py
+# keeps cbgs that are sampled the entire time and removes dates before 2019 and after 2022
+"Z:\ek559\nys_algal_bloom\NYS algal bloom\code\homepanel_cbsa_45300.py"
+
+### Merge the monthly lake visits and home panel data
+# requires monthly cbsa lake visits ie lakevisits_cbsa_2020010110020.parquet
+# requires cbsa homepanel data ie homepanel_cbsa_10020.parquet
+# aggregates cyan data to the month level and then merges to the homepanel x visits
+# requires poi_summary_wk_cbsa_10020.parquet
+# calculates travel cost tc, merges gas data
+# tc = 2*gas*dist + 2 * (1/3) * wage * time
+# time is travel time, wage is hourly wage or annual wage/2080 (40 hours a week x 52 weeks)
+# calculates the travel cost to each placekey from each cbg centroid
+# uses distances to centroid and placekey, median income in cbg
+# deflates cost
+Z:\ek559\nys_algal_bloom\NYS algal bloom\code\rec_dd_merge_45300.py
